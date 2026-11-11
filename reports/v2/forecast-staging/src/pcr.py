@@ -221,14 +221,7 @@ def regrid_and_derive(
 def split_flight_levels(batched: xr.Dataset, flight_levels: Sequence[int]) -> dict[int, xr.Dataset]:
     """One dataset per flight level from :func:`regrid_and_derive`'s output.
 
-    Gives the single-level schema the per-(time, flight level) files use: the dimension is
-    renamed back to ``level`` (size 1, holding that level's pressure).
+    Each has a ``flight_level`` dimension of size 1, as in the contrails.org files, with the level's
+    pressure as the ``level`` coordinate along it.
     """
-    shards = {}
-    for flight_level in flight_levels:
-        one = batched.sel(flight_level=[flight_level])
-        pressure = float(one["level"].item())
-        shards[flight_level] = (
-            one.drop_vars("level").rename(flight_level="level").assign_coords(level=[pressure])
-        )
-    return shards
+    return {fl: batched.sel(flight_level=[fl]) for fl in flight_levels}
