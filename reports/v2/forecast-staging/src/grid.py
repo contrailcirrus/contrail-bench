@@ -7,6 +7,7 @@ selects cells by exact label rather than by nearest neighbour.
 
 import numpy as np
 import xarray as xr
+from scipy import sparse
 
 #: ``(lon_min, lon_max, lat_min, lat_max)``
 Extent = tuple[float, float, float, float]
@@ -84,19 +85,30 @@ def regrid(field: xr.DataArray, target_extent: Extent) -> xr.DataArray:
     source_longitude_spacing = float(np.diff(source_longitude).mean())
     source_latitude_spacing = float(np.diff(source_latitude).mean())
     target_lon, target_lat, target_lon_bnds, target_lat_bnds = crop_grid(target_extent)
-    lon_weights = xr.DataArray(
-        overlap_weights(cell_bounds(source_longitude, source_longitude_spacing), target_lon_bnds),
-        dims=("_target_longitude", "longitude"),
-        coords={"_target_longitude": target_lon, "longitude": source_longitude},
+    # Each target cell overlaps only a few source cells, so the weights are mostly zero
+    lon_weights = sparse.csr_array(
+        overlap_weights(cell_bounds(source_longitude, source_longitude_spacing), target_lon_bnds)
     )
-    lat_weights = xr.DataArray(
-        overlap_weights(cell_bounds(source_latitude, source_latitude_spacing), target_lat_bnds),
-        dims=("_target_latitude", "latitude"),
-        coords={"_target_latitude": target_lat, "latitude": source_latitude},
+    lat_weights = sparse.csr_array(
+        overlap_weights(cell_bounds(source_latitude, source_latitude_spacing), target_lat_bnds)
     )
 
+    def weigh_planes(values: np.ndarray) -> np.ndarray:
+        """Apply the weights to the last two axes, which are longitude then latitude."""
+        planes = values.reshape(-1, *values.shape[-2:])
+        out = np.empty((len(planes), lon_weights.shape[0], lat_weights.shape[0]))
+        for i, plane in enumerate(planes):
+            out[i] = (lat_weights @ (lon_weights @ plane).T).T
+        return out.reshape(*values.shape[:-2], *out.shape[1:])
+
     def apply_weights(x: xr.DataArray) -> xr.DataArray:
-        return xr.dot(xr.dot(x, lon_weights, dim="longitude"), lat_weights, dim="latitude")
+        regridded = xr.apply_ufunc(
+            weigh_planes,
+            x,
+            input_core_dims=[["longitude", "latitude"]],
+            output_core_dims=[["_target_longitude", "_target_latitude"]],
+        )
+        return regridded.assign_coords(_target_longitude=target_lon, _target_latitude=target_lat)
 
     missing = field.isnull()
     if missing.any():
