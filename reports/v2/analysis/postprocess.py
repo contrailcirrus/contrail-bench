@@ -10,7 +10,7 @@ import xarray as xr
 
 from contrailbench import io, uncertainty
 
-from src.config import GCP_CONTRAILS_ORG_SINK, GCP_ERA5_SINK
+from src.config import GCP_CONTRAILS_ORG_SINK, GCP_ERA5_SINK, GCP_UKMO_SINK, GCP_GFS_SINK, GCP_GOOGLE_SINK
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,11 +22,21 @@ logger = logging.getLogger(__name__)
 FORECASTS = {
     "contrails-org": GCP_CONTRAILS_ORG_SINK,
     "era5": GCP_ERA5_SINK,
+    "ukmo": GCP_UKMO_SINK,
+    "gfs": GCP_GFS_SINK,
+    "google": GCP_GOOGLE_SINK,
 }
 
 #: Mapping from seasons to dates
 SEASONS = {
+    "annual": pd.date_range("2025-01-01", "2025-12-31", freq="1D"),
+    "spring": pd.date_range("2025-03-01", "2025-05-31", freq="1D"),
     "summer": pd.date_range("2025-06-01", "2025-08-31", freq="1D"),
+    "autumn": pd.date_range("2025-09-01", "2025-11-30", freq="1D"),
+    "winter": pd.Index.union(
+        pd.date_range("2025-01-01", "2025-02-28", freq="1D"),
+        pd.date_range("2025-12-01", "2025-12-31", freq="1D"),
+    ),
 }
 
 #: Output dimensions
@@ -46,7 +56,7 @@ SEED = 301217
 
 #: Number of parallel workers. Parallelization operates across
 #: forecasts and seasons and increases memory consumptions.
-NUM_WORKERS = 2
+NUM_WORKERS = 10
 
 
 def _load(forecast: str, season: str) -> xr.Dataset:
