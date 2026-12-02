@@ -4,6 +4,7 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import xarray as xr
 from scipy.stats import norm
 
@@ -88,9 +89,7 @@ def bootstrap(
         dim="bound",
     )
 
-    ci = xr.apply_ufunc(
-        np.quantile, theta_star, q, input_core_dims=[["sample"], []], vectorize=True
-    )
+    ci = xr.apply_ufunc(_quantile, theta_star, q, input_core_dims=[["sample"], []], vectorize=True)
 
     return theta, ci
 
@@ -129,3 +128,16 @@ def jackknife(
         jn_list.append(statistic(subset))
 
     return xr.concat(jn_list, dim="replicate")
+
+
+def _quantile(
+    a: npt.NDArray[np.floating],
+    q: npt.NDArray[np.floating],
+    axis: int | tuple[int, ...] | None = None,
+    **kwargs: Any,
+) -> npt.NDArray[np.floating]:
+    """Wrapper for np.quantile that returns np.nan when q is outside [0, 1]."""
+    mask = (q >= 0.0) & (q <= 1.0)
+    out = np.quantile(a, np.where(mask, q, 0.0), axis=axis, **kwargs)
+    mask = mask.reshape(q.shape + (1,) * (out.ndim - q.ndim))
+    return np.where(mask, out, np.nan)
