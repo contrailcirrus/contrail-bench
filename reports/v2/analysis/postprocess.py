@@ -40,7 +40,7 @@ SEASONS = {
 }
 
 #: Output dimensions
-DIMENSIONS = ["season", "region", "min_lead", "buffer", "min_rhi", "min_ppcr"]
+DIMENSIONS = ["region", "season", "forecast", "min_lead", "buffer", "min_rhi", "min_ppcr"]
 
 #: Output location
 SINK = "benchmarks.csv"
@@ -49,14 +49,14 @@ SINK = "benchmarks.csv"
 SIGNIFICANCE_LEVEL = 0.05
 
 #: Bootstrap iterations
-N = 100
+N = 1_000
 
 #: Random seed
 SEED = 301217
 
 #: Number of parallel workers. Parallelization operates across
 #: forecasts and seasons and increases memory consumptions.
-NUM_WORKERS = 10
+NUM_WORKERS = 30
 
 
 def _load(forecast: str, season: str) -> xr.Dataset:
@@ -130,8 +130,7 @@ def postprocess(forecast: str, season: str) -> pd.DataFrame:
 
     logger.info(f"{forecast}/{season} - finished")
     df = _flatten(theta, ci)
-    df = pd.concat({season: df}, names=["season"])  # prepend season to index
-    df = df.reset_index()
+    df = df.reset_index().assign(season=season, forecast=forecast)
 
     # reindex instead of relying on outer join to control column ordering and fill value
     return df.reindex(columns=pd.Index(DIMENSIONS).union(df.columns, sort=False), fill_value=pd.NA)
@@ -143,7 +142,7 @@ def main() -> None:
     
     if NUM_WORKERS == 1:
         df_list = []
-        for forecast, season in forecasts, seasons:
+        for forecast, season in zip(forecasts, seasons):  # noqa
             df_list.append(postprocess(forecast, season))
 
     else:
@@ -151,7 +150,7 @@ def main() -> None:
             df_list = list(pool.map(postprocess, forecasts, seasons))
 
     df = pd.concat(df_list, axis="rows", ignore_index=True)
-    df.to_csv(SINK, index=False)
+    df.to_csv(SINK, index=False, float_format="%.6f")
 
 
 if __name__ == "__main__":
