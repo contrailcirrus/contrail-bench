@@ -92,8 +92,8 @@ def _statistics(ds: xr.Dataset) -> xr.Dataset:
 def _flatten(theta: xr.Dataset, ci: xr.Dataset) -> pd.DataFrame:
     """Flatten bootstrapping results into dataframe."""
     for mode in theta["mode"].values:
-        theta[f"imperial_hit_rate_{mode}"] = theta["imperial_hit_rate"].sel(mode=mode)
-        ci[f"imperial_hit_rate_{mode}"] = ci["imperial_hit_rate"].sel(mode=mode)
+        theta[f"imperial_{mode}_hit_rate"] = theta["imperial_hit_rate"].sel(mode=mode)
+        ci[f"imperial_{mode}_hit_rate"] = ci["imperial_hit_rate"].sel(mode=mode)
 
     theta = theta.drop_vars("imperial_hit_rate")
     theta = theta.drop_dims("mode")
@@ -131,6 +131,9 @@ def postprocess(forecast: str, season: str) -> pd.DataFrame:
     logger.info(f"{forecast}/{season} - finished")
     df = _flatten(theta, ci)
     df = df.reset_index().assign(season=season, forecast=forecast)
+
+    if forecast == "google":
+        df = df.assign(min_lead=0);
 
     # reindex instead of relying on outer join to control column ordering and fill value
     return df.reindex(columns=pd.Index(DIMENSIONS).union(df.columns, sort=False), fill_value=pd.NA)
