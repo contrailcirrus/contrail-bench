@@ -28,7 +28,7 @@ def main() -> None:
     )
 
     forecast.evaluate_beam(
-        outputs=f"{GCP_CONTRAILS_ORG_SINK}",
+        outputs=GCP_CONTRAILS_ORG_SINK,
         intermediates="gs://contrails-301217-tmp-10-day-ttl/contrail-bench/v2/contrails-org",
         options=get_pipeline_options(runner="dataflow", id="contrails-org"),
         flight_distance=FlightDistance(dataloader=ADSBDataloader()),

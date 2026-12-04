@@ -45,6 +45,9 @@ GCP_GFS_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/gfs"
 #: Sink for Google analysis
 GCP_GOOGLE_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/google"
 
+#: Sink for IAGOS PCR rate calculation
+GCP_IAGOS_PCR_RATE_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/iagos-pcr-rate"
+
 def shard_id(time: datetime.datetime, flight_level: int) -> str:
     """Compute name of data shard. Assumes timezone-naive datetimes are UTC."""
     if time.tzinfo is None:
