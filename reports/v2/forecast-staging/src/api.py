@@ -19,10 +19,11 @@ from src.grid import Extent
 
 LOGGER = logging.getLogger(__name__)
 
-#: A request that fails with one of these statuses is retried, this many times, this many seconds
-#: apart
-RETRY_ON = (503,)
-RETRIES = 2
+#: A request that fails with one of these statuses (too many requests, or a temporary server
+#: failure) is retried, this many times. The wait is the server's ``Retry-After`` if it sends one,
+#: otherwise ``RETRY_BACKOFF_S`` doubled after each failure.
+RETRY_ON = (429, 502, 503, 504)
+RETRIES = 3
 RETRY_BACKOFF_S = 60.0
 
 REQUEST_TIMEOUT_S = 60.0
@@ -55,8 +56,9 @@ def get_secret(name: str) -> str:
 def get(url: str, params: Mapping[str, str], headers: Mapping[str, str]) -> bytes:
     """GET ``url`` with query ``params`` and return the body.
 
-    A temporary failure (status in :data:`RETRY_ON`) is retried after a pause. Any other error
-    status raises :class:`HttpError`.
+    A temporary failure (status in :data:`RETRY_ON`) is retried after a pause, up to
+    :data:`RETRIES` times. Any other error status, or running out of retries, raises
+    :class:`HttpError`.
     """
     request = urllib.request.Request(
         f"{url}?{urllib.parse.urlencode(params)}", headers=dict(headers)
@@ -69,9 +71,22 @@ def get(url: str, params: Mapping[str, str], headers: Mapping[str, str]) -> byte
         except urllib.error.HTTPError as error:
             if error.code not in RETRY_ON or attempt >= RETRIES:
                 raise HttpError(error.code, url) from error
-            LOGGER.warning("%s; retrying after %.0f s", HttpError(error.code, url), RETRY_BACKOFF_S)
-            time.sleep(RETRY_BACKOFF_S)
+            pause = retry_after_s(error) or RETRY_BACKOFF_S * 2**attempt
+            LOGGER.warning("%s; retrying after %.0f s", HttpError(error.code, url), pause)
+            time.sleep(pause)
             attempt += 1
+
+
+def retry_after_s(error: urllib.error.HTTPError) -> float | None:
+    """The seconds a response's ``Retry-After`` header asks for, or ``None`` if it has none.
+
+    Only the number-of-seconds form is understood; a date, or anything else, gives ``None``.
+    """
+    value = error.headers.get("Retry-After") if error.headers else None
+    try:
+        return float(value) if value is not None and float(value) > 0 else None
+    except ValueError:
+        return None
 
 
 def load_netcdf(contents: bytes) -> xr.Dataset:
