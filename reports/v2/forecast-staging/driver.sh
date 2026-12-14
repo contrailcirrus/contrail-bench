@@ -13,7 +13,10 @@ END="2025-12-31 23:00"
 PERIOD=(--start "$START" --end "$END")
 
 # --- Forecast from a product (the API picks the run; no leads)
-# pipenv run python -m pipelines.preprocess_google --region global "${PERIOD[@]}"   # runs locally
+# Google serves its 2025 backfill: one run per valid hour, at a lead of 8 to 19 hours, recorded in
+# each file. It runs locally (the API's rate limit is shared), so do a month at a time:
+# pipenv run python -m pipelines.preprocess_google --region global --start "2025-01-01 00:00" --end "2025-01-31 23:00"
+# --burst, --burst-interval and --max-threads set the request rate and the memory use.
 
 # --- Forecasts with leads. Each valid hour is written at the forecast no shorter than 0, 12, 24 and
 # 36 hours: its shortest lead (0 to 5 hours) plus each of --lead-offsets (default 0,12,24,36).
