@@ -31,22 +31,16 @@ REGIONS = {
 }
 
 #: Sink for Contrails.org analysis
-GCP_CONTRAILS_ORG_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/contrails-org"
+GCP_CONTRAILS_ORG_SINK = "gs://contrailbench-public-data/v2/analysis/contrails-org"
 
 #: Sink for ERA5 analysis
-GCP_ERA5_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/era5"
+GCP_ERA5_SINK = "gs://contrailbench-public-data/v2/analysis/era5"
 
 #: Sink for UKMO analysis
-GCP_UKMO_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/ukmo"
-
-#: Sink for GFS analysis
-GCP_GFS_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/gfs"
+GCP_UKMO_SINK = "gs://contrailbench-public-data/v2/analysis/ukmo"
 
 #: Sink for Google analysis
-GCP_GOOGLE_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/google"
-
-#: Sink for IAGOS PCR rate calculation
-GCP_IAGOS_PCR_RATE_SINK = "gs://contrails-301217-contrail-bench/v2/analysis/iagos-pcr-rate"
+GCP_GOOGLE_SINK = "gs://contrailbench-public-data/v2/analysis/google"
 
 def shard_id(time: datetime.datetime, flight_level: int) -> str:
     """Compute name of data shard. Assumes timezone-naive datetimes are UTC."""
