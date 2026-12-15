@@ -1,7 +1,9 @@
 """Compute IAGOS PCR rates and confidence intervals."""
 
 import logging
-from concurrent.futures import ProcessPoolExecutor
+import itertools
+import tempfile
+from concurrent.futures import ProcessPoolExecutor, wait
 
 import numpy as np
 import pandas as pd
@@ -18,10 +20,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 #: Location for dashboard assets
-SINK = "gs://contrailbench-public-data/v2/dashboards/iagos_pcr_rate"
+SINK = "gs://contrailbench-public-data/v2/dashboards/iagos-pcr-rate"
 
 #: Location of IAGOS evaluation data
-IAGOS_EVALUATION_DATA = "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/iagos"
+IAGOS_EVALUATION_DATA = "gs://contrailbench-public-data/v2/evaluation-datasets/iagos"
 
 #: Mapping from seasons to dates
 SEASONS = {
@@ -38,32 +40,30 @@ SEASONS = {
 #: Output dimensions
 DIMENSIONS = ["region", "season"]
 
-#: Output location
-SINK = "iagos_pcr_rate.csv"
-
 #: Significance level for confidence intervals
 SIGNIFICANCE_LEVEL = 0.05
 
 #: Bootstrap iterations
-N = 1_000
+N = 10_000
 
 #: Random seed
 SEED = 301217
 
 #: Number of parallel workers. Parallelization operates across
 #: days during the initial reduction and seasons during bootstrapping.
-NUM_WORKERS = 4
+NUM_WORKERS = 30
 
 
 def _load(season: str) -> xr.Dataset:
     """Load benchmark data."""
-    dates = SEASONS[season]
+    try:
+        ds = io.load_dataset(f"{SINK}/reduced.nc")
+    except FileNotFoundError as e:
+        msg = "Cached dataset not available. Call `reduce` with `use_cached=False`."
+        raise FileNotFoundError(msg) from e
 
-    ds_list = []
-    for date in dates:
-        ds_list.append(io.load_dataset(f"{GCP_IAGOS_PCR_RATE_SINK}/{date:%Y%m%d}.nc"))
-        
-    return xr.concat(ds_list, dim="time")
+    dates = SEASONS[season]
+    return ds.sel(time=ds["time"].isin(dates))
 
 
 def _statistics(ds: xr.Dataset) -> xr.Dataset:
@@ -71,8 +71,8 @@ def _statistics(ds: xr.Dataset) -> xr.Dataset:
     out = xr.Dataset()
 
     out["pcr_rate"] = (
-        ds["iagos_pcr_rate.pcr_dist"].sum(("flight_level", "time")) /
-        ds["iagos_pcr_rate.total_dist"].sum(("flight_level", "time"))
+        ds["pcr_distance"].sum("time") /
+        ds["total_distance"].sum("time")
     )
 
     return out
@@ -121,24 +121,13 @@ def _collect(date: pd.Timestamp) -> xr.Dataset:
     logger.info(f"{date:%Y-%m-%d} - finished collecting shards")
     df = pd.DataFrame({"total_distance": total_distance, "pcr_distance": pcr_distance})
     df.index.name = "region"
-    ds = df.to_xarray()
-    return ds.expand_dims(time=[date])
+    return df.to_xarray().expand_dims(time=[date])
 
 
-def reduce(overwrite: bool = False) -> None:
-    """Reduce IAGOS shards into a single dataset.
-
-    Skipped if cached result is available unless overwrite is `True`.
-    """
-    sink = f"{SINK}/reduced.nc"
-
-    if overwrite:
-        try:
-            _ = io.load_dataset(sink)
-            logger.info("using cached dataset")
-            return
-        except FileNotFoundError:
-            logger.info("reducing IAGOS shards")
+def reduce(use_cached: bool = True) -> None:
+    """Reduce IAGOS shards into a single dataset."""
+    if use_cached:
+        return
 
     dates = SEASONS["annual"]
 
@@ -151,7 +140,9 @@ def reduce(overwrite: bool = False) -> None:
         with ProcessPoolExecutor(max_workers=NUM_WORKERS) as pool:
             ds_list = list(pool.map(_collect, dates))
 
+    logger.info("combining reduced shards")
     ds = xr.combine_nested(ds_list, concat_dim="time")
+    sink = f"{SINK}/reduced.nc"
     io.write(sink, ds.to_netcdf())
 
 
@@ -181,7 +172,7 @@ def postprocess(season: str) -> pd.DataFrame:
 
 def main() -> None:
     """Program entrypoint."""
-    reduce()
+    reduce(use_cached=False)
     seasons = SEASONS.keys()
     
     if NUM_WORKERS == 1:
@@ -194,7 +185,7 @@ def main() -> None:
             df_list = list(pool.map(postprocess, seasons))
 
     df = pd.concat(df_list, axis="rows", ignore_index=True)
-    df.to_csv(SINK, index=False, float_format="%.6f")
+    df.to_csv(f"{SINK}/bootstrapped.csv", index=False, float_format="%.6f")
 
 
 if __name__ == "__main__":
