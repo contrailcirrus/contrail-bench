@@ -8,7 +8,7 @@ import gcsfs
 import numpy as np
 import pandas as pd
 import xarray as xr
-from scipy.ndimage import binary_dilation
+from scipy.ndimage import binary_dilation, binary_erosion
 
 from contrailbench import io
 from contrailbench.data import Dataloader
@@ -82,7 +82,7 @@ def load_and_buffer(gcs_path: str) -> xr.Dataset:
             tolerance=0.01
         )
         ds = ds.squeeze().reset_coords(drop=True)
-        return _apply_horizontal_buffers(ds, range(11))
+        return _apply_horizontal_buffers(ds, range(-4, 11))
 
     # ERA5, UKMO, GFS
     if any(gcs_path.startswith(root) for root in [
@@ -92,7 +92,7 @@ def load_and_buffer(gcs_path: str) -> xr.Dataset:
         np.testing.assert_array_equal(ds["longitude"], LONGITUDE, strict=True)
         np.testing.assert_array_equal(ds["latitude"], LATITUDE, strict=True)
         ds = ds.squeeze().reset_coords(drop=True)
-        return _apply_rhi_buffers(ds, np.linspace(1.0, 0.5, 11))
+        return _apply_rhi_buffers(ds, np.linspace(1.2, 0.5, 15))
 
     # Google
     if gcs_path.startswith("gs://contrails-301217-contrail-bench/v2/forecasts/google/global"):
@@ -105,7 +105,7 @@ def load_and_buffer(gcs_path: str) -> xr.Dataset:
             tolerance=0.01
         )
         ds = ds.squeeze().reset_coords(drop=True)
-        return _apply_probability_thresholds(ds, np.linspace(0.23, 0.03, 11))
+        return _apply_probability_thresholds(ds, np.logspace(np.log10(0.25), np.log10(0.005), 15))
 
     raise ValueError(f"Forecast at {gcs_path} not from a supported source.")
 
@@ -223,7 +223,8 @@ def _apply_horizontal_buffers(forecast: xr.Dataset, buffers: Iterable[int]) -> x
 
     buffered = np.stack(
         [
-            binary_dilation(padded, structure=structure, iterations=size) if size >= 1 else padded
+            binary_dilation(padded, structure=structure, iterations=size) if size >= 1 else
+            binary_erosion(padded, structure=structure, iterations=-size) if size <= -1 else padded
             for size in buffers
         ],
         axis=-1,

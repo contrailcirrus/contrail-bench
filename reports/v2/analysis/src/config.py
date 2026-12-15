@@ -8,7 +8,8 @@ import pandas as pd
 #: Target times
 TIMES = pd.date_range(
     "2025-01-01 00:00",
-    "2025-12-31 23:00",
+    "2025-01-31 23:00",
+    # "2025-12-31 23:00",
     freq="1h",
 ).to_pydatetime().tolist()
 

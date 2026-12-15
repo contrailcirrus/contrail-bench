@@ -37,6 +37,7 @@ def get_pipeline_options(runner: str, id: str | None = None) -> PipelineOptions:
             job_name=f"contrail-bench-v2-{id}",
             project="contrails-301217",
             region="us-east1",
+            labels=["project=contrailbench"],
             temp_location="gs://contrails-301217-tmp-10-day-ttl/contrail-bench/v2/beam-tmp",
             staging_location="gs://contrails-301217-tmp-10-day-ttl/contrail-bench/v2/beam-staging",
             sdk_container_image="us-east1-docker.pkg.dev/contrails-301217/contrail-bench/v2:latest",
