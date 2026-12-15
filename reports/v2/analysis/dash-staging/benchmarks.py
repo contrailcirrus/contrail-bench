@@ -10,7 +10,7 @@ import xarray as xr
 
 from contrailbench import io, uncertainty
 
-from src.config import GCP_CONTRAILS_ORG_SINK, GCP_ERA5_SINK, GCP_UKMO_SINK, GCP_GFS_SINK, GCP_GOOGLE_SINK
+from src.config import GCP_CONTRAILS_ORG_SINK, GCP_ERA5_SINK, GCP_UKMO_SINK, GCP_GOOGLE_SINK
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18,12 +18,14 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+#: Location for dashboard assets
+SINK = "gs://contrailbench-public-data/v2/dashboards/benchmarks"
+
 #: Mapping from forecasts to benchmark location in GCS
 FORECASTS = {
     "contrails-org": GCP_CONTRAILS_ORG_SINK,
     "era5": GCP_ERA5_SINK,
     "ukmo": GCP_UKMO_SINK,
-    "gfs": GCP_GFS_SINK,
     "google": GCP_GOOGLE_SINK,
 }
 
@@ -42,14 +44,11 @@ SEASONS = {
 #: Output dimensions
 DIMENSIONS = ["region", "season", "forecast", "min_lead", "buffer", "min_rhi", "min_ppcr"]
 
-#: Output location
-SINK = "benchmarks.csv"
-
 #: Significance level for confidence intervals
 SIGNIFICANCE_LEVEL = 0.05
 
 #: Bootstrap iterations
-N = 1_000
+N = 100
 
 #: Random seed
 SEED = 301217
@@ -133,7 +132,7 @@ def postprocess(forecast: str, season: str) -> pd.DataFrame:
     df = df.reset_index().assign(season=season, forecast=forecast)
 
     if forecast == "google":
-        df = df.assign(min_lead=0);
+        df = df.assign(min_lead=0)
 
     # reindex instead of relying on outer join to control column ordering and fill value
     return df.reindex(columns=pd.Index(DIMENSIONS).union(df.columns, sort=False), fill_value=pd.NA)
@@ -153,7 +152,7 @@ def main() -> None:
             df_list = list(pool.map(postprocess, forecasts, seasons))
 
     df = pd.concat(df_list, axis="rows", ignore_index=True)
-    df.to_csv(SINK, index=False, float_format="%.6f")
+    df.to_csv(f"{SINK}/bootstrapped.csv", index=False, float_format="%.6f")
 
 
 if __name__ == "__main__":
