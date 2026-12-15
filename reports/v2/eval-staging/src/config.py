@@ -34,19 +34,19 @@ LATITUDE_BNDS = np.linspace(-90.125, 90.125, 722).clip(-90.0, 90.0)
 ENGINE_EFFICIENCY = 0.3
 
 #: GCP path for ADSB evaluation dataset
-GCP_ADSB_SINK = "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/adsb"
+GCP_ADSB_SINK = "gs://contrailbench-public-data/v2/evaluation-datasets/adsb"
 
 #: GCP path for IAGOS evaluation dataset
-GCP_IAGOS_SINK = "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/iagos"
+GCP_IAGOS_SINK = "gs://contrailbench-public-data/v2/evaluation-datasets/iagos"
 
 #: GCP path for GRUAN evaluation dataset
-GCP_GRUAN_SINK = "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/gruan"
+GCP_GRUAN_SINK = "gs://contrailbench-public-data/v2/evaluation-datasets/gruan"
 
 #: GCP path for ContrailWatch evaluation dataset
-GCP_CONTRAILWATCH_SINK = "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/contrailwatch"
+GCP_CONTRAILWATCH_SINK = "gs://contrailbench-public-data/v2/evaluation-datasets/contrailwatch"
 
 #: GCP path for Imperial attributions evaluation dataset
-GCP_IMPERIAL_ATT_SINK = "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/imperial-attributions"
+GCP_IMPERIAL_ATT_SINK = "gs://contrailbench-public-data/v2/evaluation-datasets/imperial-attributions"
 
 
 def shard_id(time: datetime.datetime, flight_level: int) -> str:
