@@ -37,9 +37,6 @@ SEASONS = {
     ),
 }
 
-#: Output dimensions
-DIMENSIONS = ["region", "season"]
-
 #: Significance level for confidence intervals
 SIGNIFICANCE_LEVEL = 0.05
 

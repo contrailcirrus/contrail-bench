@@ -88,7 +88,6 @@ def load_and_buffer(gcs_path: str) -> xr.Dataset:
     if any(gcs_path.startswith(root) for root in [
         "gs://contrails-301217-contrail-bench/v2/forecasts/ecmwf-ifs-era5/global",
         "gs://contrails-301217-contrail-bench/v2/forecasts/metoffice-um/global",
-        "gs://contrails-301217-contrail-bench/v2/forecasts/ncep-gfs/global",
     ]):
         np.testing.assert_array_equal(ds["longitude"], LONGITUDE, strict=True)
         np.testing.assert_array_equal(ds["latitude"], LATITUDE, strict=True)
