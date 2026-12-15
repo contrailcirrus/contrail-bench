@@ -79,7 +79,7 @@ class ADSBDataloader(Dataloader):
         if year == 2024:
             return "gs://contrailbench-public-data/v1/adsb"
         if year == 2025:
-            return "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/adsb"
+            return "gs://contrailbench-public-data/v2/evaluation-datasets/adsb"
         raise ValueError(f"ADSB evaluation data not available for {year}.")
 
 
@@ -122,7 +122,7 @@ class IAGOSDataloader(Dataloader):
         if year == 2024:
             return "gs://contrailbench-public-data/v1/iagos"
         if year == 2025:
-            return "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/iagos"
+            return "gs://contrailbench-public-data/v2/evaluation-datasets/iagos"
         raise ValueError(f"IAGOS evaluation data not available for {year}.")
 
 
@@ -165,7 +165,7 @@ class GRUANDataloader(Dataloader):
         if year == 2024:
             return "gs://contrailbench-public-data/v1/gruan"
         if year == 2025:
-            return "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/gruan"
+            return "gs://contrailbench-public-data/v2/evaluation-datasets/gruan"
         raise ValueError(f"GRUAN evaluation data not available for {year}.")
 
 
@@ -208,7 +208,7 @@ class ContrailWatchDataloader(Dataloader):
         if year == 2024:
             return "gs://contrailbench-public-data/v1/contrailwatch"
         if year == 2025:
-            return "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/contrailwatch"
+            return "gs://contrailbench-public-data/v2/evaluation-datasets/contrailwatch"
         raise ValueError(f"ContrailWatch evaluation data not available for {year}.")
 
 
@@ -264,7 +264,5 @@ class ImperialAttributionsDataloader(Dataloader):
         """
         year = pd.to_datetime(time).year
         if year == 2025:
-            return (
-                "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/imperial-attributions"
-            )
+            return "gs://contrailbench-public-data/v2/evaluation-datasets/imperial-attributions"
         raise ValueError(f"Imperial attributions evaluation data not available for {year}.")
