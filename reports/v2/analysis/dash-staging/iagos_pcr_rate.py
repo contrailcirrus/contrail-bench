@@ -9,13 +9,19 @@ import xarray as xr
 
 from contrailbench import io, uncertainty
 
-from src.config import GCP_IAGOS_PCR_RATE_SINK
+from src.config import FLIGHT_LEVELS, REGIONS
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(process)d] %(levelname)s %(name)s: %(message)s"
 )
 logger = logging.getLogger(__name__)
+
+#: Location for dashboard assets
+SINK = "gs://contrailbench-public-data/v2/dashboards/iagos_pcr_rate"
+
+#: Location of IAGOS evaluation data
+IAGOS_EVALUATION_DATA = "gs://contrails-301217-contrail-bench/v2/evaluation-datasets/iagos"
 
 #: Mapping from seasons to dates
 SEASONS = {
@@ -45,7 +51,7 @@ N = 1_000
 SEED = 301217
 
 #: Number of parallel workers. Parallelization operates across
-#: seasons and increases memory consumptions.
+#: days during the initial reduction and seasons during bootstrapping.
 NUM_WORKERS = 4
 
 
@@ -83,6 +89,72 @@ def _flatten(theta: xr.Dataset, ci: xr.Dataset) -> pd.DataFrame:
     return pd.concat([theta.to_dataframe(), ci.to_dataframe()], axis="columns")
 
 
+def _downselect(df: pd.DataFrame, extent: tuple[float, float, float, float] | None) -> pd.DataFrame:
+    """Downselect dataframe."""
+    if extent is None:
+        return df
+
+    lon_min, lon_max, lat_min, lat_max = extent
+    if lon_min <= lon_max:
+        mask = df["longitude"].between(lon_min, lon_max)
+    else:
+        mask = (df["longitude"] >= lon_min) | (df["longitude"] <= lon_max)
+    
+    mask = mask & df["latitude"].between(lat_min, lat_max)
+    return df[mask]
+
+
+def _collect(date: pd.Timestamp) -> xr.Dataset:
+    """Collect IAGOS statistics for a single day."""
+    logger.info(f"{date:%Y-%m-%d} - collecting shards")
+    total_distance = dict(zip(REGIONS.keys(), [0] * len(REGIONS)))
+    pcr_distance = dict(zip(REGIONS.keys(), [0] * len(REGIONS)))
+    for time in pd.date_range(date, date + pd.Timedelta(hours=23), freq="1h"):
+        for flight_level in FLIGHT_LEVELS:
+            shard = f"{IAGOS_EVALUATION_DATA}/{int(time.timestamp())}_{flight_level}.pq"
+            full_df = pd.read_parquet(shard)
+            for region, extent in REGIONS.items():
+                df = _downselect(full_df, extent)
+                total_distance[region] += df["total_distance"].sum()
+                pcr_distance[region] += df["pcr_distance"].sum()
+
+    logger.info(f"{date:%Y-%m-%d} - finished collecting shards")
+    df = pd.DataFrame({"total_distance": total_distance, "pcr_distance": pcr_distance})
+    df.index.name = "region"
+    ds = df.to_xarray()
+    return ds.expand_dims(time=[date])
+
+
+def reduce(overwrite: bool = False) -> None:
+    """Reduce IAGOS shards into a single dataset.
+
+    Skipped if cached result is available unless overwrite is `True`.
+    """
+    sink = f"{SINK}/reduced.nc"
+
+    if overwrite:
+        try:
+            _ = io.load_dataset(sink)
+            logger.info("using cached dataset")
+            return
+        except FileNotFoundError:
+            logger.info("reducing IAGOS shards")
+
+    dates = SEASONS["annual"]
+
+    if NUM_WORKERS == 1:
+        ds_list = []
+        for date in dates:
+            ds_list.append(_collect(date))
+
+    else:
+        with ProcessPoolExecutor(max_workers=NUM_WORKERS) as pool:
+            ds_list = list(pool.map(_collect, dates))
+
+    ds = xr.combine_nested(ds_list, concat_dim="time")
+    io.write(sink, ds.to_netcdf())
+
+
 def postprocess(season: str) -> pd.DataFrame:
     """Postprocess a single season."""
     logger.info(f"{season} - loading data")
@@ -109,6 +181,7 @@ def postprocess(season: str) -> pd.DataFrame:
 
 def main() -> None:
     """Program entrypoint."""
+    reduce()
     seasons = SEASONS.keys()
     
     if NUM_WORKERS == 1:
