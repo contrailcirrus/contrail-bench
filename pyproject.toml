@@ -60,6 +60,7 @@ dev = [
     "pytest-cov>=2.11",
     "ruff>=0.15.0",
     "types-requests>=2.25",
+    "mypy>=1.8",
 ]
 
 # Documentation / Sphinx dependencies

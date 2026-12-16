@@ -27,7 +27,7 @@ def load_dataset(url: str) -> xr.Dataset:
         return xr.load_dataset(f.name)
 
 
-def write(url: str, data: bytes) -> None:
+def write(url: str, data: memoryview | bytes) -> None:
     """Write data to URL.
 
     Will be atomic if the fsspec :meth:`put <fsspec.spec.AbstractFileSystem.put>`
@@ -39,7 +39,7 @@ def write(url: str, data: bytes) -> None:
         Location where data is to be written. Must be on a filesystem supported by
         :doc:`fsspec <fsspec:index>`.
 
-    data : bytes
+    data : memoryview or bytes
         Data to be written.
     """
     fs, path = fsspec.core.url_to_fs(url)
