@@ -169,7 +169,7 @@ def postprocess(season: str) -> pd.DataFrame:
 
 def main() -> None:
     """Program entrypoint."""
-    reduce(use_cached=False)
+    reduce(use_cached=True)
     seasons = SEASONS.keys()
     
     if NUM_WORKERS == 1:

@@ -48,7 +48,7 @@ DIMENSIONS = ["region", "season", "forecast", "min_lead", "buffer", "min_rhi", "
 SIGNIFICANCE_LEVEL = 0.05
 
 #: Bootstrap iterations
-N = 100
+N = 10_000
 
 #: Random seed
 SEED = 301217
