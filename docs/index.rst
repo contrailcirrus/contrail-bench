@@ -111,6 +111,7 @@ or write to info@contrails.org and we'll assess its suitability.
 
    Participating Forecasts <forecasts>
    Evaluation Datasets <datasets>
+   Tutorials <tutorials>
 
 .. toctree::
    :hidden:
