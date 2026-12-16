@@ -31,7 +31,7 @@ def bootstrap(
         all dimensions and variables returned by this function.
     alpha : float
         Significance level. Set to 0.05 to compute two-sided 95% confidence intervals.
-    n : int | Iterable[Any]
+    n : int or iterable of Any
         Number of boostrap iterations. An iterator can be provided
         (in order, e.g., to display a progress bar during resampling),
         in which case resampling continues until the iterator is exhausted.

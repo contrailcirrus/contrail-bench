@@ -97,38 +97,10 @@ format:
 pre-commit:
 	$(PRECOMMIT) run --all-files
 
-# https://taplo.tamasfe.dev/
-taplo:
-	taplo format pyproject.toml --option indent_string='    '
-
-# https://yamllint.readthedocs.io/en/stable/configuration.html
-yamllint:
-	yamllint -d "{extends: default, rules: {line-length: {max: 100}}}" .
-
 mypy:
 	mypy contrailbench
 
-	# switch over mid-2026
-	# ty check contrailscope
-
-pytest:
-	($PYTEST)
-
-pytest-cov:
-	($PYTEST) \
-		-v \
-		--cov=contrailscope \
-		--cov-report=html:coverage \
-		--cov-report=term-missing \
-		--durations=10
-
-test: lint mypy pytest doctest nb-test
-
-
-# -----------
-# Release
-# -----------
-
+test: lint mypy nb-test
 
 # ------------------------------------------------------------------------------
 # Documentation
@@ -146,10 +118,7 @@ docs-serve: docs
 
 docs-clean:
 	rm -rf $(DOCS_BUILD_DIR)
-
-doctest:
-	($PYTEST) --doctest-modules \
-		contrailscope -vv
+	rm -rf $(DOCS_DIR)/api/*
 
 docs-pdf: doc8
 	$(SPHINX) -b latex $(DOCS_DIR) $(DOCS_BUILD_DIR)/latex

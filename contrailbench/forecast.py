@@ -22,14 +22,11 @@ class Forecast:
     ----------
     dataloader: Dataloader
         Dataloader used to provide forecast data.
-
-    times : Iterable[DatetimeLike]
+    times : iterable of DatetimeLike
         Times included in evaluation.
-
-    flight_levels: Iterable[int]
+    flight_levels: iterable of int
         Flight levels included in evaluation.
-
-    regions : dict[str, tuple[float, float, float, float] | None] | None
+    regions : dict[str,tuple[float,float,float,float] | None] | None
         Geographic regions included in evaluation (optional). Values represent,
         in order, the westward-most longitude, eastward-most longitude,
         southward-most latitude, and northward-most latitude of a bounding box.
@@ -103,19 +100,17 @@ class Forecast:
         Parameters
         ----------
         outputs : str
-            Location where final pipeline outputs are saved. Any fsspec-supported filesystem can
-            be used. Outputs are grouped by date and saved to netCDF files at
-            ``<outputs>/YYYYmmmdd.nc``. See :math:`evaluate` for details about the format of
-            output netCDFs.
-
+            Location where final pipeline outputs are saved.
+            Any :ref:`fsspec-supported filesystem <fsspec:implementations>` can be used.
+            Outputs are grouped by date and saved to netCDF files at ``<outputs>/YYYYmmmdd.nc``.
+            See :meth:`evaluate` for details about the format of output netCDFs.
         intermediates : str
-            Location where intermediate pipeline outputs are cached. Any fsspec-supported filesystem
-            can be used. Intermediate outputs are not intended to be accessed directly, but deletion
+            Location where intermediate pipeline outputs are cached.
+            Any :ref:`fsspec-supported filesystem <fsspec:implementations>` can be used.
+            Intermediate outputs are not intended to be accessed directly, but deletion
             after pipelines finish is the responsibility of the user.
-
         options : PipelineOptions
             Beam pipeline configuration options.
-
         **metrics : Metric
             Metrics included in evaluation.
         """

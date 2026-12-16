@@ -18,12 +18,27 @@ limitations under the License.
 
 from importlib import metadata
 
+from contrailbench.data import (
+    ADSBDataloader,
+    ContrailWatchDataloader,
+    GRUANDataloader,
+    IAGOSDataloader,
+    ImperialAttributionsDataloader,
+)
 from contrailbench.forecast import Forecast
+from contrailbench.metrics import FlightDistance, HitRate
 
 __version__ = metadata.version("contrailbench")
 __license__ = "Apache-2.0"
 __url__ = "https://bench.contrails.org"
 
 __all__ = [
+    "ADSBDataloader",
+    "ContrailWatchDataloader",
+    "FlightDistance",
     "Forecast",
+    "GRUANDataloader",
+    "HitRate",
+    "IAGOSDataloader",
+    "ImperialAttributionsDataloader",
 ]

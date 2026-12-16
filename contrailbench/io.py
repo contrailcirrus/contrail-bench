@@ -12,7 +12,8 @@ def load_dataset(url: str) -> xr.Dataset:
     Parameters
     ----------
     url : str
-        Location of netCDF dataset. Must be on a filesystem supported by fsspec.
+        Location of netCDF dataset. Must be on a filesystem supported by
+        :doc:`fsspec <fsspec:index>`.
 
     Returns
     -------
@@ -29,13 +30,14 @@ def load_dataset(url: str) -> xr.Dataset:
 def write(url: str, data: bytes) -> None:
     """Write data to URL.
 
-    Will be atomic if the implementation of ``fsspec.put``
-    is atomic for the target filesystem.
+    Will be atomic if the fsspec :meth:`put <fsspec.spec.AbstractFileSystem.put>`
+    implementation is atomic for the target filesystem.
 
     Parameters
     ----------
     url : str
-        Location where data is to be written. Must be on a filesystem supported by fsppec.
+        Location where data is to be written. Must be on a filesystem supported by
+        :doc:`fsspec <fsspec:index>`.
 
     data : bytes
         Data to be written.

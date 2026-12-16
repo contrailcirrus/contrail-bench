@@ -10,14 +10,16 @@ from __future__ import annotations
 
 import datetime
 
+import contrailbench
+
 # -- Project information -----------------------------------------------------
 
 project = "ContrailBench"
 copyright = f"2025-{datetime.datetime.now().year}, Contrails.org"
 
 author = "Contrails.org"
-version = "v1"
-release = "v1"
+version = contrailbench.__version__
+release = "v2"
 
 # -- General configuration ---------------------------------------------------
 
@@ -31,6 +33,8 @@ source_suffix = {
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
+    "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
     "sphinx.ext.todo",
     "sphinx.ext.intersphinx",
     "sphinx.ext.imgconverter",
@@ -74,6 +78,8 @@ suppress_warnings = ["myst.header"]
 
 # Set up mapping for other projects' docs
 intersphinx_mapping = {
+    "beam": ("https://beam.apache.org/releases/pydoc/current/", None),
+    "fsspec": ("https://filesystem-spec.readthedocs.io/en/latest/", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
     "open3d": ("https://www.open3d.org/docs/release/", None),
     "pandas": ("https://pandas.pydata.org/pandas-docs/dev/", None),
@@ -110,6 +116,17 @@ napoleon_type_aliases = {
     "dict-like": ":term:`dict-like <mapping>`",
     "path-like": ":term:`path-like <path-like object>`",
     "mapping": ":term:`mapping`",
+    # contrailbench
+    "Dataloader": "~contrailbench.data.Dataloader",
+    "DatetimeLike": "~contrailbench.types.DatetimeLike",
+    "Metric": "~contrailbench.metrics.Metric",
+    # beam
+    "PipelineOptions": "~apache_beam.options.pipeline_options.PipelineOptions",
+    # numpy
+    "np.random.Generator": "numpy.random.Generator",
+    # xarray
+    "xr.DataArray": "xarray.DataArray",
+    "xr.Dataset": "xarray.Dataset",
 }
 
 # sphinx-autoapi – generate API reference without importing the package
@@ -128,6 +145,22 @@ napoleon_type_aliases = {
 # autoapi_root = "api"
 # autoapi_add_toctree_entry = True
 # autoapi_keep_files = False  # regenerate on every build
+
+# generate autosummary files into the :toctree: directory
+#   See http://www.sphinx-doc.org/en/master/ext/autosummary.html
+autosummary_generate = True
+autodoc_typehints = "none"
+
+# autodoc options
+autoclass_content = "class"  # only include docstring from Class (not __init__ method)
+autodoc_inherit_docstrings = True
+# https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html#confval-autodoc_default_options
+autodoc_default_options = {
+    "members": None,  # means yes/true/on
+    "undoc-members": None,
+    "show-inheritance": None,
+    "inherited-members": None,
+}
 
 # Add references in bibtex format here
 # use with :cite:`perez2011python` etc

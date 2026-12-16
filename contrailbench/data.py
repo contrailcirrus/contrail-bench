@@ -38,6 +38,10 @@ class Dataloader(ABC):
         flight_level : int
             Requested flight level.
 
+        Returns
+        -------
+        xr.Dataset
+            Data shard.
         """
 
 
@@ -50,9 +54,8 @@ class ADSBDataloader(Dataloader):
         time: DatetimeLike,
         flight_level: int,
     ) -> xr.Dataset:
-
         ts = int(pd.to_datetime(time).timestamp())
-        df = pd.read_parquet(f"{self.root(time)}/{ts}_{flight_level}.pq")
+        df = pd.read_parquet(f"{self._root(time)}/{ts}_{flight_level}.pq")
 
         lon = xr.DataArray(df["longitude"], dims="cell")
         lat = xr.DataArray(df["latitude"], dims="cell")
@@ -61,20 +64,8 @@ class ADSBDataloader(Dataloader):
         return xr.Dataset(data_vars={"longitude": lon, "latitude": lat, "flight_distance": dist})
 
     @staticmethod
-    def root(time: DatetimeLike) -> str:
-        """Return GCS root of evaluation dataset.
-
-        Parameters
-        ----------
-        time : DatetimeLike
-            Requested time.
-
-        Returns
-        -------
-        str
-            GCS root.
-
-        """
+    def _root(time: DatetimeLike) -> str:
+        """Return GCS root of evaluation dataset."""
         year = pd.to_datetime(time).year
         if year == 2024:
             return "gs://contrailbench-public-data/v1/adsb"
@@ -92,9 +83,8 @@ class IAGOSDataloader(Dataloader):
         time: DatetimeLike,
         flight_level: int,
     ) -> xr.Dataset:
-
         ts = int(pd.to_datetime(time).timestamp())
-        df = pd.read_parquet(f"{self.root(time)}/{ts}_{flight_level}.pq")
+        df = pd.read_parquet(f"{self._root(time)}/{ts}_{flight_level}.pq")
 
         df = df.loc[df["pcr_distance"] > 0]
         lon = xr.DataArray(df["longitude"], dims="cell")
@@ -104,20 +94,8 @@ class IAGOSDataloader(Dataloader):
         return xr.Dataset(data_vars={"longitude": lon, "latitude": lat, "area": area})
 
     @staticmethod
-    def root(time: DatetimeLike) -> str:
-        """Return GCS root of evaluation dataset.
-
-        Parameters
-        ----------
-        time : DatetimeLike
-            Requested time.
-
-        Returns
-        -------
-        str
-            GCS root.
-
-        """
+    def _root(time: DatetimeLike) -> str:
+        """Return GCS root of evaluation dataset."""
         year = pd.to_datetime(time).year
         if year == 2024:
             return "gs://contrailbench-public-data/v1/iagos"
@@ -135,9 +113,8 @@ class GRUANDataloader(Dataloader):
         time: DatetimeLike,
         flight_level: int,
     ) -> xr.Dataset:
-
         ts = int(pd.to_datetime(time).timestamp())
-        df = pd.read_parquet(f"{self.root(time)}/{ts}_{flight_level}.pq")
+        df = pd.read_parquet(f"{self._root(time)}/{ts}_{flight_level}.pq")
 
         df = df.loc[df["pcr_count"] > 0]
         lon = xr.DataArray(df["longitude"], dims="cell")
@@ -147,20 +124,8 @@ class GRUANDataloader(Dataloader):
         return xr.Dataset(data_vars={"longitude": lon, "latitude": lat, "area": area})
 
     @staticmethod
-    def root(time: DatetimeLike) -> str:
-        """Return GCS root of evaluation dataset.
-
-        Parameters
-        ----------
-        time : DatetimeLike
-            Requested time.
-
-        Returns
-        -------
-        str
-            GCS root.
-
-        """
+    def _root(time: DatetimeLike) -> str:
+        """Return GCS root of evaluation dataset."""
         year = pd.to_datetime(time).year
         if year == 2024:
             return "gs://contrailbench-public-data/v1/gruan"
@@ -178,9 +143,8 @@ class ContrailWatchDataloader(Dataloader):
         time: DatetimeLike,
         flight_level: int,
     ) -> xr.Dataset:
-
         ts = int(pd.to_datetime(time).timestamp())
-        df = pd.read_parquet(f"{self.root(time)}/{ts}_{flight_level}.pq")
+        df = pd.read_parquet(f"{self._root(time)}/{ts}_{flight_level}.pq")
 
         df = df.loc[df["attributed_flight_distance"] > 0]
         lon = xr.DataArray(df["longitude"], dims="cell")
@@ -190,20 +154,8 @@ class ContrailWatchDataloader(Dataloader):
         return xr.Dataset(data_vars={"longitude": lon, "latitude": lat, "area": area})
 
     @staticmethod
-    def root(time: DatetimeLike) -> str:
-        """Return GCS root of evaluation dataset.
-
-        Parameters
-        ----------
-        time : DatetimeLike
-            Requested time.
-
-        Returns
-        -------
-        str
-            GCS root.
-
-        """
+    def _root(time: DatetimeLike) -> str:
+        """Return GCS root of evaluation dataset."""
         year = pd.to_datetime(time).year
         if year == 2024:
             return "gs://contrailbench-public-data/v1/contrailwatch"
@@ -221,9 +173,8 @@ class ImperialAttributionsDataloader(Dataloader):
         time: DatetimeLike,
         flight_level: int,
     ) -> xr.Dataset:
-
         ts = int(pd.to_datetime(time).timestamp())
-        df = pd.read_parquet(f"{self.root(time)}/{ts}_{flight_level}.pq")
+        df = pd.read_parquet(f"{self._root(time)}/{ts}_{flight_level}.pq")
 
         df = df.loc[
             (df["attributed_flight_distance_low"] > 0)
@@ -248,20 +199,8 @@ class ImperialAttributionsDataloader(Dataloader):
         return xr.Dataset(data_vars={"longitude": lon, "latitude": lat, "area": area * weight})
 
     @staticmethod
-    def root(time: DatetimeLike) -> str:
-        """Return GCS root of evaluation dataset.
-
-        Parameters
-        ----------
-        time : DatetimeLike
-            Requested time.
-
-        Returns
-        -------
-        str
-            GCS root.
-
-        """
+    def _root(time: DatetimeLike) -> str:
+        """Return GCS root of evaluation dataset."""
         year = pd.to_datetime(time).year
         if year == 2025:
             return "gs://contrailbench-public-data/v2/evaluation-datasets/imperial-attributions"
