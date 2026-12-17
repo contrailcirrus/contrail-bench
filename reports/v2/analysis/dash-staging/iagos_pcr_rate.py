@@ -22,6 +22,9 @@ logger = logging.getLogger(__name__)
 #: Location for dashboard assets
 SINK = "gs://contrailbench-public-data/v2/dashboards/iagos-pcr-rate"
 
+#: Location of ADSB evaluation data
+ADSB_EVALUATION_DATA = "gs://contrailbench-public-data/v2/evaluation-datasets/adsb"
+
 #: Location of IAGOS evaluation data
 IAGOS_EVALUATION_DATA = "gs://contrailbench-public-data/v2/evaluation-datasets/iagos"
 
@@ -106,14 +109,24 @@ def _collect(date: pd.Timestamp) -> xr.Dataset:
     logger.info(f"{date:%Y-%m-%d} - collecting shards")
     total_distance = dict(zip(REGIONS.keys(), [0] * len(REGIONS)))
     pcr_distance = dict(zip(REGIONS.keys(), [0] * len(REGIONS)))
+    
     for time in pd.date_range(date, date + pd.Timedelta(hours=23), freq="1h"):
         for flight_level in FLIGHT_LEVELS:
-            shard = f"{IAGOS_EVALUATION_DATA}/{int(time.timestamp())}_{flight_level}.pq"
-            full_df = pd.read_parquet(shard)
+            
+            shard = f"{int(time.timestamp())}_{flight_level}.pq"
+            full_df = pd.read_parquet(f"{IAGOS_EVALUATION_DATA}/{shard}")
+            full_adsb = pd.read_parquet(f"{ADSB_EVALUATION_DATA}/{shard}")
+            
             for region, extent in REGIONS.items():
                 df = _downselect(full_df, extent)
-                total_distance[region] += df["total_distance"].sum()
-                pcr_distance[region] += df["pcr_distance"].sum()
+                adsb = _downselect(full_adsb, extent)
+                
+                adsb = adsb.set_index(["longitude", "latitude"])
+                total = adsb.reindex(df.set_index(["longitude", "latitude"]).index).sum().item()
+                pcr = adsb.reindex(df[df["pcr_distance"] > 0].set_index(["longitude", "latitude"]).index).sum().item()
+
+                total_distance[region] += total
+                pcr_distance[region] += pcr
 
     logger.info(f"{date:%Y-%m-%d} - finished collecting shards")
     df = pd.DataFrame({"total_distance": total_distance, "pcr_distance": pcr_distance})
