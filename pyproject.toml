@@ -33,6 +33,7 @@ dependencies = [
    "netCDF4>=1.7",
    "numpy>=2.4",
    "pandas>=3.0",
+   "pycontrails[ukmo,zarr]>=0.65.0",
    "scipy>=1.18",
    "xarray>=2026.4"
 ]

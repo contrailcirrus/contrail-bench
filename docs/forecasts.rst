@@ -9,4 +9,6 @@ Participating Forecasts
    :caption: Notebooks
 
    Contrails.org <notebooks/contrails-org>
+   ERA5 <notebooks/era5>
    Google <notebooks/google>
+   UKMO <notebooks/ukmo>

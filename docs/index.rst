@@ -53,6 +53,7 @@ All available reports are listed below.
    **Report** **Coverage**
    ========== =====================
    `v1`_      January-December 2024
+   `v2`_      January-December 2025
    ========== =====================
 
 =======================
@@ -104,6 +105,13 @@ or write to info@contrails.org and we'll assess its suitability.
    :caption: Reports
 
    reports/v1/v1.rst
+   reports/v2/v2.rst
+
+.. toctree::
+   :hidden:
+   :caption: Dashbaords
+
+   dashboards/evaluation_datasets.rst
 
 .. toctree::
    :hidden:
@@ -129,6 +137,7 @@ or write to info@contrails.org and we'll assess its suitability.
 .. _Github issue: https://github.com/contrailcirrus/contrail-bench/issues
 
 .. _v1: reports/v1/v1.rst
+.. _v2: reports/v2/v2.rst
 
 .. _Contrails.org: https://apidocs.contrails.org/notebooks/forecast_api.html
 .. _Google: https://developers.google.com/contrails/v1/forecast-description#ml-based_model

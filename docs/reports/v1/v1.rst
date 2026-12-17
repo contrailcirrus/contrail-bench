@@ -3,6 +3,9 @@ ContrailBench v1
 
 *Released 9 June 2026*
 
+Benchmarks
+----------
+
 The v1 report includes the following benchmarks:
 
    **Persistent Contrail Regions: Hit Rate vs Flight Distance** (`methods`_)
