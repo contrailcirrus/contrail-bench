@@ -109,7 +109,7 @@ or write to info@contrails.org and we'll assess its suitability.
 
 .. toctree::
    :hidden:
-   :caption: Dashbaords
+   :caption: Dashboards
 
    dashboards/evaluation_datasets.rst
 
