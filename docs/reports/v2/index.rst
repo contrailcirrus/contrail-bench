@@ -15,7 +15,7 @@ The v2 report includes the following benchmarks:
 
    Forecasts: `Contrails.org`_, `ERA5`_, `Google`_, `UKMO`_ (`examples <../../forecasts.rst>`__)
 
-   Evaluation Datasets: `ContrailWatch`_, `GRUAN`_, `IAGOS`_, `Imperial attributions`_
+   Evaluation Datasets: `ContrailWatch`_, `GRUAN`_, `IAGOS`_, `Imperial`_
    (`examples <../../datasets.rst>`__)
 
    Time Periods: 2025 (full year and seasons)
@@ -36,11 +36,13 @@ The v2 report includes the following updates to datasets and methods:
    The v2 report adds two sources of meteorological data to benchmarks: UK Met Office Unified Model
    global deterministic forecasts and ERA5 reanalyses.
 
-   UKMO benchmarks currently use forecast data from a
-   `public s3 bucket <https://registry.opendata.aws/met-office-global-deterministic/>`__.
-   This data has lower vertical resolution than UKMO forecasts that are used operationally, which
-   may artificially degrade the skill of ISSR predictions. We anticipate using forecasts with
-   higher vertical resolution in future releases.
+   **Note: UKMO benchmarks should be regarded as preliminary.** They currently use forecast data
+   from a
+   `public S3 bucket <https://registry.opendata.aws/met-office-global-deterministic/>`__
+   with relatively coarse resolution, and the sensitivity of results to components of
+   UKMO benchmarking pipelines (including interpolation and regridding schemes and the
+   saturation vapor pressure formulation used to convert between relative and absolute
+   humidity) has not been evaluated in detail.
 
    **Evaluation datasets**
 
@@ -101,4 +103,4 @@ The v2 report includes the following updates to datasets and methods:
 .. _ContrailWatch: https://developers.google.com/contrails/v1/ContrailWatch-description
 .. _GRUAN: https://www.gruan.org/
 .. _IAGOS: https://www.iagos.org/
-.. _Imperial attributions: #
+.. _Imperial: #

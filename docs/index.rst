@@ -63,12 +63,14 @@ Participating forecasts
 .. table::
    :widths: auto
 
-   ================ ================================ =========
-   **Forecast**     **Type**                         **Added**
-   ================ ================================ =========
-   `Contrails.org`_ Deterministic, physics-based     v1
-   `Google`_        Probabilistic, ML-physics hybrid v1
-   ================ ================================ =========
+   ==================== ================================ =========
+   **Forecast**         **Type**                         **Added**
+   ==================== ================================ =========
+   `Contrails.org`_     Deterministic, physics-based     v1
+   `Google`_            Probabilistic, ML-physics hybrid v1
+   `ERA5`_ (reanalysis) Deterministic, physics-based     v2
+   `UKMO`_              Deterministic, physics-based     v2
+   ==================== ================================ =========
 
 For examples showing how to access participating forecasts,
 see `Participating Forecasts <forecasts.rst>`_.
@@ -89,6 +91,7 @@ Evaluation datasets
    `ContrailWatch`_ Geostationary Satellite          v1
    `GRUAN`_         In-situ (radiosonde)             v1
    `IAGOS`_         In-situ (aircraft)               v1
+   `Imperial`_      Geostationary Satellite          v2
    ================ ================================ =========
 
 We also provide a public ADS-B dataset used to compute cost metrics.
@@ -104,8 +107,8 @@ or write to info@contrails.org and we'll assess its suitability.
    :hidden:
    :caption: Reports
 
-   reports/v1/v1.rst
-   reports/v2/v2.rst
+   reports/v1/index.rst
+   reports/v2/index.rst
 
 .. toctree::
    :hidden:
@@ -136,12 +139,15 @@ or write to info@contrails.org and we'll assess its suitability.
 
 .. _Github issue: https://github.com/contrailcirrus/contrail-bench/issues
 
-.. _v1: reports/v1/v1.rst
-.. _v2: reports/v2/v2.rst
+.. _v1: reports/v1/index.rst
+.. _v2: reports/v2/index.rst
 
 .. _Contrails.org: https://apidocs.contrails.org/notebooks/forecast_api.html
 .. _Google: https://developers.google.com/contrails/v1/forecast-description#ml-based_model
+.. _ERA5: https://www.ecmwf.int/en/forecasts/datasets/complete-era5-global-atmospheric-reanalysis
+.. _UKMO: https://www.metoffice.gov.uk/research/approach/modelling-systems/unified-model/weather-forecasting
 
 .. _GRUAN: https://www.gruan.org/
 .. _IAGOS: https://www.iagos.org/
 .. _ContrailWatch: https://developers.google.com/contrails/v1/ContrailWatch-description
+.. _Imperial: #
